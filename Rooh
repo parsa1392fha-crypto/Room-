@@ -1,0 +1,108 @@
+
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بازی ماشین</title>
+<style>
+body {
+  margin: 0;
+  background: #111;
+  color: white;
+  text-align: center;
+  font-family: sans-serif;
+}
+canvas {
+  background: #444;
+  width: 95%;
+  max-width: 400px;
+  border: 3px solid white;
+  margin-top: 10px;
+}
+button {
+  padding: 15px 30px;
+  margin: 10px;
+  font-size: 22px;
+  border-radius: 12px;
+}
+</style>
+</head>
+<body>
+<h2>🏎️ مسابقه ماشین</h2>
+<h3>امتیاز: <span id="score">0</span></h3>
+<canvas id="game" width="360" height="550"></canvas>
+<br>
+<button onclick="move(-1)">⬅️</button>
+<button onclick="move(1)">➡️</button>
+<br>
+<button onclick="restart()">شروع دوباره</button>
+
+<script>
+const c = document.getElementById("game");
+const ctx = c.getContext("2d");
+
+let car = 160;
+let enemies = [];
+let score = 0;
+let speed = 4;
+let over = false;
+
+function move(dir) {
+  if (!over) car = Math.max(20, Math.min(280, car + dir * 40));
+}
+
+function restart() {
+  car = 160;
+  enemies = [];
+  score = 0;
+  speed = 4;
+  over = false;
+  loop();
+}
+
+function loop() {
+  if (over) return;
+
+  ctx.clearRect(0,0,360,550);
+
+  ctx.fillStyle = "#333";
+  ctx.fillRect(35,0,290,550);
+
+  ctx.fillStyle = "white";
+  for(let y=0;y<550;y+=100) {
+    ctx.fillRect(177,y,6,50);
+  }
+
+  ctx.fillStyle = "red";
+  ctx.fillRect(car,450,40,70);
+
+  if(Math.random()<0.025)
+    enemies.push({x:45+Math.random()*240,y:-80});
+
+  for(let e of enemies) {
+    e.y += speed;
+    ctx.fillStyle = "yellow";
+    ctx.fillRect(e.x,e.y,40,70);
+
+    if(e.y+70>450 && e.y<520 &&
+       car<e.x+40 && car+40>e.x) {
+      over=true;
+      ctx.fillStyle="white";
+      ctx.font="35px Arial";
+      ctx.fillText("GAME OVER",75,270);
+    }
+  }
+
+  enemies = enemies.filter(e=>e.y<570);
+  score++;
+  document.getElementById("score").innerText=score;
+  speed += 0.0005;
+
+  if(!over) requestAnimationFrame(loop);
+}
+
+loop();
+</script>
+</body>
+</html>
